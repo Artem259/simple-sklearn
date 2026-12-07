@@ -30,7 +30,7 @@ def test_id3_decision_tree_fit_predict(dataset_4f: tuple[NDArray[np.int64], NDAr
 
     expected_attributes = {
         "classes_": NDArray[np.str_],
-        "num_features_": int,
+        "n_features_in_": int,
         "feature_unique_values_": list[set[int]],
         "tree_": ID3DecisionTreeNode,
     }
@@ -45,8 +45,8 @@ def test_id3_decision_tree_fit_predict(dataset_4f: tuple[NDArray[np.int64], NDAr
     assert clf.classes_.shape[0] == n_classes
     assert set(clf.classes_) == unique_classes
 
-    # Validate num_features_ attribute
-    assert clf.num_features_ == n_features
+    # Validate n_features_in_ attribute
+    assert clf.n_features_in_ == n_features
 
     # Validate feature_unique_values_ attribute
     assert len(clf.feature_unique_values_) == n_features
