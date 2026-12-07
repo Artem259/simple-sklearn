@@ -31,14 +31,14 @@ class ID3DecisionTreeClassifier(ClassifierMixin, BaseEstimator):  # type: ignore
 
     Attributes:
         classes_: The unique class labels observed in the training data.
-        num_features_: The number of features seen during fitting.
+        n_features_in_: The number of features seen during fitting.
         feature_unique_values_: A list of sets containing the unique values encountered for each feature.
         tree_: The root node of the fitted decision tree (an `ID3DecisionTreeNode` instance).
             Nodes store integer-encoded labels mapped to the `classes_` array.
     """
 
     classes_: NDArray[Any]
-    num_features_: int
+    n_features_in_: int
     feature_unique_values_: list[set[Any]]
     tree_: "ID3DecisionTreeNode"
 
@@ -65,8 +65,7 @@ class ID3DecisionTreeClassifier(ClassifierMixin, BaseEstimator):  # type: ignore
             raise ValueError(f"Unknown label type: {type_of_target(y)}")
         self.classes_, y = np.unique(y, return_inverse=True)
 
-        self.num_features_ = X.shape[1]
-        feat_indices = list(range(self.num_features_))
+        feat_indices = list(range(self.n_features_in_))
         df = pd.DataFrame(X, columns=feat_indices)
         df["y"] = y
 

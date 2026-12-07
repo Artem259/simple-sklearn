@@ -48,11 +48,11 @@ def test_naive_bayes_matches_sklearn_on_simple_data(
 
     expected_attributes = {
         "classes_": NDArray[np.str_],
+        "n_features_in_": int,
         "class_log_prior_": pd.Series,
         "feature_unique_values_": list[set[np.int64]],
         "feature_log_prob_": list[pd.Series],
         "feature_unknown_log_probs_": list[pd.Series],
-        "num_features_": int,
     }
 
     clf = NaiveBayesClassifier(min_categories=min_categories)
@@ -64,6 +64,9 @@ def test_naive_bayes_matches_sklearn_on_simple_data(
     # Validate classes_ attribute
     assert clf.classes_.shape[0] == n_classes
     assert set(clf.classes_) == unique_classes
+
+    # Validate n_features_in_ attribute
+    assert clf.n_features_in_ == n_features
 
     # Validate class_log_prior_ attribute
     assert clf.class_log_prior_.shape[0] == n_classes
@@ -85,9 +88,6 @@ def test_naive_bayes_matches_sklearn_on_simple_data(
     for series in clf.feature_unknown_log_probs_:
         # Check that the fallback probabilities are mapped to each encoded class index
         assert set(series.index) == encoded_classes
-
-    # Validate num_features_ attribute
-    assert clf.num_features_ == n_features
 
     # Check predictions
     y_pred = clf.predict(X_pred)

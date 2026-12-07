@@ -30,21 +30,21 @@ class NaiveBayesClassifier(ClassifierMixin, BaseEstimator):  # type: ignore
 
     Attributes:
         classes_: The unique class labels observed in the training data.
+        n_features_in_: The number of features seen during fitting.
         class_log_prior_: A pandas.Series containing the smoothed empirical log probability of each class.
         feature_unique_values_: A list of sets containing the unique values encountered for each feature.
         feature_log_prob_: A list of pandas.Series containing the empirical log probabilities
             of feature values given the class.
         feature_unknown_log_probs_: A list of pandas.Series containing the fallback log
             probabilities for unknown feature values given the class.
-        num_features_: The number of features seen during fitting.
     """
 
     classes_: NDArray[Any]
+    n_features_in_: int
     class_log_prior_: pd.Series
     feature_unique_values_: list[set[Any]]
     feature_log_prob_: list[pd.Series]
     feature_unknown_log_probs_: list[pd.Series]
-    num_features_: int
 
     def __init__(self, min_categories: Any = None) -> None:
         super().__init__()
@@ -100,7 +100,6 @@ class NaiveBayesClassifier(ClassifierMixin, BaseEstimator):  # type: ignore
             unknown_log_probs = df_grouped.apply(_calc_unknown)
             self.feature_unknown_log_probs_.append(unknown_log_probs)
 
-        self.num_features_ = len(self.feature_unique_values_)
         return self
 
     def predict(self, X: Any) -> NDArray[Any]:
@@ -129,7 +128,7 @@ class NaiveBayesClassifier(ClassifierMixin, BaseEstimator):  # type: ignore
             An array of shape `(n_samples, n_classes)` containing the decision scores
             (log probabilities) for each sample and class.
         """
-        feature_probs_concat = pd.concat(self.feature_log_prob_, keys=range(self.num_features_))
+        feature_probs_concat = pd.concat(self.feature_log_prob_, keys=range(self.n_features_in_))
 
         decision_scores = []
         for x in X:
