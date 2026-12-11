@@ -7,7 +7,7 @@ from simple_sklearn.classification.tree_structure import (
     LeafNode,
 )
 from tests.classification.testing_utils import assert_valid_classification_predictions
-from tests.testing_utils import assert_attributes_match_types, assert_matches_type
+from tests.testing_utils import assert_fitted_attribute_schema, assert_matches_type
 
 
 def test_id3_decision_tree_fit_predict(dataset_4f: tuple[NDArray[np.int64], NDArray[np.str_]]) -> None:
@@ -38,11 +38,11 @@ def test_id3_decision_tree_fit_predict(dataset_4f: tuple[NDArray[np.int64], NDAr
     clf = ID3DecisionTreeClassifier()
     clf.fit(X, y)
 
-    # Validate expected learned attributes
-    assert_attributes_match_types(clf, expected_attributes)
+    # Validate expected fitted attributes
+    assert_fitted_attribute_schema(clf, expected_attributes)
 
     # Validate classes_ attribute
-    assert clf.classes_.shape[0] == n_classes
+    assert clf.classes_.shape == (n_classes,)
     assert set(clf.classes_) == unique_classes
 
     # Validate n_features_in_ attribute

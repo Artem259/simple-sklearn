@@ -12,7 +12,7 @@ from tests.classification.testing_utils import (
     assert_valid_classification_predictions,
 )
 from tests.testing_utils import (
-    assert_attributes_match_types,
+    assert_fitted_attribute_schema,
     assert_parameter_validation_exceptions,
 )
 
@@ -49,6 +49,7 @@ def test_kneighbors_matches_sklearn_on_simple_data(
 
     expected_attributes = {
         "classes_": NDArray[np.str_],
+        "n_features_in_": int,
         "fitted_x_": NDArray[np.int64],
         "fitted_y_": NDArray[np.int64],
     }
@@ -56,12 +57,15 @@ def test_kneighbors_matches_sklearn_on_simple_data(
     clf = KNeighborsClassifier(n_neighbors=n_neighbors, weights=weights)
     clf.fit(X, y)
 
-    # Validate expected learned attributes
-    assert_attributes_match_types(clf, expected_attributes)
+    # Validate expected fitted attributes
+    assert_fitted_attribute_schema(clf, expected_attributes)
 
     # Validate classes_ attribute
-    assert clf.classes_.shape[0] == n_classes
+    assert clf.classes_.shape == (n_classes,)
     assert set(clf.classes_) == unique_classes
+
+    # Validate n_features_in_ attribute
+    assert clf.n_features_in_ == n_features
 
     # Validate fitted_x_ attribute
     assert clf.fitted_x_.shape == (n_samples, n_features)

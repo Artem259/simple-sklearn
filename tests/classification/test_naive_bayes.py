@@ -13,7 +13,7 @@ from tests.classification.testing_utils import (
     assert_valid_classification_predictions,
 )
 from tests.testing_utils import (
-    assert_attributes_match_types,
+    assert_fitted_attribute_schema,
     assert_parameter_validation_exceptions,
 )
 
@@ -58,11 +58,11 @@ def test_naive_bayes_matches_sklearn_on_simple_data(
     clf = NaiveBayesClassifier(min_categories=min_categories)
     clf.fit(X, y)
 
-    # Validate expected learned attributes
-    assert_attributes_match_types(clf, expected_attributes)
+    # Validate expected fitted attributes
+    assert_fitted_attribute_schema(clf, expected_attributes)
 
     # Validate classes_ attribute
-    assert clf.classes_.shape[0] == n_classes
+    assert clf.classes_.shape == (n_classes,)
     assert set(clf.classes_) == unique_classes
 
     # Validate n_features_in_ attribute

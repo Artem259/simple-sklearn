@@ -8,7 +8,7 @@ from numpy.typing import NDArray
 
 from simple_sklearn.clustering import AgglomerativeClustering
 from tests.testing_utils import (
-    assert_attributes_match_types,
+    assert_fitted_attribute_schema,
     assert_parameter_validation_exceptions,
 )
 
@@ -20,13 +20,14 @@ def test_agglomerative_matches_sklearn_on_simple_data(
     dataset_2f: NDArray[np.int64], n_clusters: int, linkage: str, match_sklearn: bool
 ) -> None:
     X = dataset_2f
-    n_samples = X.shape[0]
+    n_samples, n_features = X.shape
 
     if n_clusters > n_samples:
         pytest.skip(f"n_clusters ({n_clusters}) cannot exceed n_samples ({n_samples})")
 
     expected_attributes = {
         "labels_": NDArray[np.int64],
+        "n_features_in_": int,
         "children_": NDArray[np.int64],
         "distances_": NDArray[np.float64],
     }
@@ -34,14 +35,17 @@ def test_agglomerative_matches_sklearn_on_simple_data(
     clusterer = AgglomerativeClustering(n_clusters=n_clusters, linkage=linkage)
     clusterer.fit(X)
 
-    # Validate expected learned attributes
-    assert_attributes_match_types(clusterer, expected_attributes)
+    # Validate expected fitted attributes
+    assert_fitted_attribute_schema(clusterer, expected_attributes)
 
     # Validate labels_ attribute
     assert clusterer.labels_.shape == (n_samples,)
     # Labels should be valid cluster IDs (between 0 and n_clusters - 1)
     assert np.all(clusterer.labels_ >= 0)
     assert np.all(clusterer.labels_ < n_clusters)
+
+    # Validate n_features_in_ attribute
+    assert clusterer.n_features_in_ == n_features
 
     # Validate children_ attribute
     # A hierarchical tree on N samples takes exactly N-1 merges to form a single root
