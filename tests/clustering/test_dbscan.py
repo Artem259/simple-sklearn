@@ -30,7 +30,6 @@ def test_dbscan_matches_sklearn_on_simple_data(
         "distance_matrix_": NDArray[np.float64],
         "neighbors_": list[list[int]],
         "core_sample_indices_": NDArray[np.int64],
-        "_core_sample_mask": NDArray[np.bool_],
     }
 
     clusterer = DBSCAN(eps=eps, min_samples=min_samples)
@@ -60,13 +59,12 @@ def test_dbscan_matches_sklearn_on_simple_data(
             assert min(neighbors) >= 0
             assert max(neighbors) < n_samples
 
-    # Validate _core_sample_mask attribute
-    assert clusterer._core_sample_mask.shape == (n_samples,)
-
     # Validate core_sample_indices_ attribute
     assert clusterer.core_sample_indices_.ndim == 1
-    # Ensure the indices explicitly match where the boolean mask is True
-    expected_core_indices = np.where(clusterer._core_sample_mask)[0]
+    expected_core_indices = np.array(
+        [i for i, neighbors in enumerate(clusterer.neighbors_) if len(neighbors) >= min_samples - 1],
+        dtype=np.int64,
+    )
     npt.assert_array_equal(clusterer.core_sample_indices_, expected_core_indices)
 
     # Compare against sklearn's clusterer on the same data
