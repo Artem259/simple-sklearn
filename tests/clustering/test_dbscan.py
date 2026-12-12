@@ -61,6 +61,11 @@ def test_dbscan_matches_sklearn_on_simple_data(
 
     # Validate core_sample_indices_ attribute
     assert clusterer.core_sample_indices_.ndim == 1
+    expected_core_indices = np.array(
+        [i for i, neighbors in enumerate(clusterer.neighbors_) if len(neighbors) >= min_samples - 1],
+        dtype=np.int64,
+    )
+    npt.assert_array_equal(clusterer.core_sample_indices_, expected_core_indices)
 
     # Compare against sklearn's clusterer on the same data
     if match_sklearn:
