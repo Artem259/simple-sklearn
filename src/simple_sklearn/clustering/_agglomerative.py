@@ -23,14 +23,14 @@ class AgglomerativeClustering(ClusterMixin, BaseEstimator):  # type: ignore
 
     Args:
         n_clusters: The number of clusters to find.
-        linkage: Which linkage criterion to use.
-            The linkage criterion determines which distance to use between sets of observation.
-            Must be one of "ward", "complete", "average", or "single".
+        linkage: Which linkage criterion to use. The linkage criterion determines
+            which distance to use between sets of observations. Must be one of
+            "ward", "complete", "average", or "single".
 
     Attributes:
         labels_: Cluster labels for each point.
-        children_:
-            An array of shape `(n_samples - 1, 2)` representing the children of each non-leaf cluster.
+        children_: An array of shape `(n_samples - 1, 2)` representing the children
+            of each non-leaf cluster.
         distances_: Distances between clusters in the corresponding places in `children_`.
     """
 
@@ -63,18 +63,19 @@ class AgglomerativeClustering(ClusterMixin, BaseEstimator):  # type: ignore
 
         num_samples = X.shape[0]
         labels = np.arange(num_samples)
-        self._init_linkage_matrix(X)
-        self._linkage_method = _LINKAGE_METHODS[self.linkage]
-        self._cluster_to_index = np.arange(2 * num_samples - 1)
-        self._index_to_cluster = np.arange(num_samples)
-        self._cluster_size = np.ones(num_samples, dtype=np.int64)
+        linkage_matrix = self._init_linkage_matrix(X)
+        linkage_method = _LINKAGE_METHODS[self.linkage]
+        index_to_cluster = np.arange(num_samples)
+        cluster_size = np.ones(num_samples, dtype=np.int64)
         target_labels = labels.copy()
         children = []
         distances = []
 
         num_clusters = num_samples
         for _ in range(num_samples - 1):
-            child, distance = self._merge_clusters_iter(labels, num_clusters)
+            child, distance = self._merge_clusters_iter(
+                labels, num_clusters, linkage_matrix, linkage_method, index_to_cluster, cluster_size
+            )
             children.append(child)
             distances.append(distance)
 
@@ -87,45 +88,64 @@ class AgglomerativeClustering(ClusterMixin, BaseEstimator):  # type: ignore
         self.distances_ = np.array(distances, dtype=np.float64)
         return self
 
-    def _init_linkage_matrix(self, X: NDArray[Any]) -> None:
-        """Initialize the distance matrix.
+    def _init_linkage_matrix(self, X: NDArray[Any]) -> NDArray[Any]:
+        """Initialize the linkage distance matrix.
 
-        Computes the initial distance matrix with its diagonal set to infinity.
-        The result is stored in the `_linkage_matrix` attribute.
+        Computes the initial pairwise distance matrix between all samples with its
+        diagonal set to infinity to prevent a cluster from merging with itself.
 
         Args:
-            X: The original input data.
+            X: Training instances. Array of shape `(n_samples, n_features)`.
+
+        Returns:
+            The initial pairwise distance matrix of shape `(n_samples, n_samples)` with
+                infinity along the diagonal.
         """
         linkage_matrix = _tools.calc_distance_matrix(X, X)
         np.fill_diagonal(linkage_matrix, np.inf)
-        self._linkage_matrix = linkage_matrix
+        return linkage_matrix
 
-    def _merge_clusters_iter(self, labels: NDArray[Any], num_clusters: int) -> tuple[list[int], float]:
+    def _merge_clusters_iter(
+        self,
+        labels: NDArray[Any],
+        num_clusters: int,
+        linkage_matrix: NDArray[Any],
+        linkage_method: Callable[..., NDArray[Any]],
+        index_to_cluster: NDArray[Any],
+        cluster_size: NDArray[Any],
+    ) -> tuple[list[int], float]:
         """Perform a single iteration of merging the two closest clusters.
 
-        Finds the minimum distance in the active portion of the linkage matrix,
-        updates the active matrix in-place with the new distances, and maintains
-        the mappings between matrix indices and cluster IDs.
+        Finds the minimum distance in the active portion of the linkage matrix and
+        merges the corresponding pair of clusters in-place.
 
         Args:
-            labels: The current cluster assignments for each sample. Note that
-                this array is modified in-place to reflect the new cluster assignments.
+            labels: The current cluster assignments for each sample. Modified in-place
+                to reflect the newly merged cluster.
             num_clusters: The number of currently active clusters before the merge.
+            linkage_matrix: The pairwise distance matrix between active clusters.
+                Modified in-place with updated distances and compacted active indices.
+            linkage_method: A callable that computes the distances from the newly formed
+                cluster to all other active clusters.
+            index_to_cluster: An array mapping active matrix indices to their corresponding
+                cluster IDs. Modified in-place after the merge.
+            cluster_size: An array storing the number of samples in each active cluster.
+                Modified in-place after the merge.
 
         Returns:
             child: A list of the two cluster IDs that were merged.
             distance: The computed distance between the merged clusters.
         """
-        active_matrix = self._linkage_matrix[:num_clusters, :num_clusters]
+        active_matrix = linkage_matrix[:num_clusters, :num_clusters]
         unraveled = np.unravel_index(np.argmin(active_matrix), active_matrix.shape)
         index1, index2 = merged_indices = [int(unraveled[0]), int(unraveled[1])]
-        distance = float(self._linkage_matrix[tuple(merged_indices)])
-        child = [int(self._index_to_cluster[index1]), int(self._index_to_cluster[index2])]
+        distance = float(linkage_matrix[tuple(merged_indices)])
+        child = [int(index_to_cluster[index1]), int(index_to_cluster[index2])]
 
         new_cluster = 2 * len(labels) - num_clusters
-        new_lm_array = self._linkage_method(
+        new_lm_array = linkage_method(
             merged_indices=merged_indices,
-            cluster_size=self._cluster_size[:num_clusters],
+            cluster_size=cluster_size[:num_clusters],
             linkage_matrix=active_matrix,
         )
         new_lm_array[merged_indices] = np.inf
@@ -133,22 +153,18 @@ class AgglomerativeClustering(ClusterMixin, BaseEstimator):  # type: ignore
         labels[(labels == child[0]) | (labels == child[1])] = new_cluster
 
         last_active_index = num_clusters - 1
-        cluster_at_last = int(self._index_to_cluster[last_active_index])
-        self._linkage_matrix[index1, :num_clusters] = self._linkage_matrix[:num_clusters, index1] = new_lm_array
-        self._linkage_matrix[index2, :] = self._linkage_matrix[last_active_index, :]
-        self._linkage_matrix[:, index2] = self._linkage_matrix[:, last_active_index]
-        self._linkage_matrix[last_active_index, :] = self._linkage_matrix[:, last_active_index] = np.inf
+        cluster_at_last = int(index_to_cluster[last_active_index])
+        linkage_matrix[index1, :num_clusters] = linkage_matrix[:num_clusters, index1] = new_lm_array
+        linkage_matrix[index2, :] = linkage_matrix[last_active_index, :]
+        linkage_matrix[:, index2] = linkage_matrix[:, last_active_index]
+        linkage_matrix[last_active_index, :] = linkage_matrix[:, last_active_index] = np.inf
 
-        self._cluster_to_index[new_cluster] = index1
-        self._cluster_to_index[cluster_at_last] = index2
-        self._cluster_to_index[child] = -1
+        index_to_cluster[index1] = new_cluster
+        index_to_cluster[index2] = cluster_at_last
 
-        self._index_to_cluster[index1] = new_cluster
-        self._index_to_cluster[index2] = cluster_at_last
-
-        self._cluster_size[index1] = self._cluster_size[merged_indices].sum()
-        self._cluster_size[index2] = self._cluster_size[last_active_index]
-        self._cluster_size[last_active_index] = -1
+        cluster_size[index1] = cluster_size[merged_indices].sum()
+        cluster_size[index2] = cluster_size[last_active_index]
+        cluster_size[last_active_index] = -1
 
         return child, distance
 
