@@ -91,8 +91,8 @@ def assert_matches_type(obj: Any, type_hint: Any) -> None:
     _assert_iterable_type(obj, args)
 
 
-def assert_attributes_match_types(estimator: Any, type_map: dict[str, Any]) -> None:
-    for attr_name, expected_type in type_map.items():
+def assert_fitted_attribute_schema(estimator: Any, schema: dict[str, Any]) -> None:
+    for attr_name, expected_type in schema.items():
         assert hasattr(estimator, attr_name), (
             f"Expected attribute '{attr_name}' is missing from {type(estimator).__name__}"
         )
@@ -102,6 +102,10 @@ def assert_attributes_match_types(estimator: Any, type_map: dict[str, Any]) -> N
             assert_matches_type(attr_value, expected_type)
         except AssertionError as e:
             raise AssertionError(f"Type mismatch for attribute '{attr_name}': {e}") from e
+
+    expected_attrs = schema.keys() | estimator.get_params(deep=False).keys()
+    unexpected_attrs = set(estimator.__dict__) - expected_attrs
+    assert not unexpected_attrs, f"Unexpected attributes on {type(estimator).__name__}: {sorted(unexpected_attrs)}"
 
 
 def assert_parameter_validation_exceptions(

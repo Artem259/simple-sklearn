@@ -7,7 +7,7 @@ from numpy.typing import NDArray
 
 from simple_sklearn.clustering import KMedoids
 from tests.testing_utils import (
-    assert_attributes_match_types,
+    assert_fitted_attribute_schema,
     assert_parameter_validation_exceptions,
 )
 
@@ -34,6 +34,7 @@ def test_kmedoids_fit(dataset_2f: NDArray[np.int64], n_clusters: int, max_iter: 
     expected_attributes = {
         "cluster_centers_": NDArray[np.float64],
         "labels_": NDArray[np.int64],
+        "n_features_in_": int,
         "n_iter_": int,
         "inertia_": float,
         "random_state_": np.random.RandomState,
@@ -44,8 +45,8 @@ def test_kmedoids_fit(dataset_2f: NDArray[np.int64], n_clusters: int, max_iter: 
     clusterer = KMedoids(n_clusters=n_clusters, init=init, max_iter=max_iter, random_state=42)
     clusterer.fit(X)
 
-    # Validate expected learned attributes
-    assert_attributes_match_types(clusterer, expected_attributes)
+    # Validate expected fitted attributes
+    assert_fitted_attribute_schema(clusterer, expected_attributes)
 
     # Validate cluster_centers_ attribute
     assert clusterer.cluster_centers_.shape == (n_clusters, n_features)
@@ -57,6 +58,9 @@ def test_kmedoids_fit(dataset_2f: NDArray[np.int64], n_clusters: int, max_iter: 
     # Labels should be valid cluster IDs (between 0 and n_clusters - 1)
     assert np.all(clusterer.labels_ >= 0)
     assert np.all(clusterer.labels_ < n_clusters)
+
+    # Validate n_features_in_ attribute
+    assert clusterer.n_features_in_ == n_features
 
     # Validate n_iter_ attribute
     # The algorithm must perform at least 1 iteration, up to a maximum of max_iter

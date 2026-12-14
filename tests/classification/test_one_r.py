@@ -4,7 +4,7 @@ from numpy.typing import NDArray
 
 from simple_sklearn.classification import OneRClassifier
 from tests.classification.testing_utils import assert_valid_classification_predictions
-from tests.testing_utils import assert_attributes_match_types
+from tests.testing_utils import assert_fitted_attribute_schema
 
 
 def test_one_r_fit_predict(dataset_4f: tuple[NDArray[np.int64], NDArray[np.str_]]) -> None:
@@ -27,6 +27,7 @@ def test_one_r_fit_predict(dataset_4f: tuple[NDArray[np.int64], NDArray[np.str_]
 
     expected_attributes = {
         "classes_": NDArray[np.str_],
+        "n_features_in_": int,
         "best_feature_index_": int,
         "prediction_rules_": pd.Series,
         "fallback_class_": str,
@@ -35,12 +36,15 @@ def test_one_r_fit_predict(dataset_4f: tuple[NDArray[np.int64], NDArray[np.str_]
     clf = OneRClassifier()
     clf.fit(X, y)
 
-    # Validate expected learned attributes
-    assert_attributes_match_types(clf, expected_attributes)
+    # Validate expected fitted attributes
+    assert_fitted_attribute_schema(clf, expected_attributes)
 
     # Validate classes_ attribute
-    assert clf.classes_.shape[0] == n_classes
+    assert clf.classes_.shape == (n_classes,)
     assert set(clf.classes_) == unique_classes
+
+    # Validate n_features_in_ attribute
+    assert clf.n_features_in_ == n_features
 
     # Validate best_feature_index_ attribute
     assert 0 <= clf.best_feature_index_ < n_features

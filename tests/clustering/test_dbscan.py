@@ -11,7 +11,7 @@ from tests.clustering.testing_utils import (
     assert_matches_sklearn_cluster_labels,
 )
 from tests.testing_utils import (
-    assert_attributes_match_types,
+    assert_fitted_attribute_schema,
     assert_parameter_validation_exceptions,
 )
 
@@ -23,10 +23,11 @@ def test_dbscan_matches_sklearn_on_simple_data(
     dataset_2f: NDArray[np.int64], eps: float, min_samples: int, match_sklearn: bool
 ) -> None:
     X = dataset_2f
-    n_samples = X.shape[0]
+    n_samples, n_features = X.shape
 
     expected_attributes = {
         "labels_": NDArray[np.int64],
+        "n_features_in_": int,
         "distance_matrix_": NDArray[np.float64],
         "neighbors_": list[list[int]],
         "core_sample_indices_": NDArray[np.int64],
@@ -35,13 +36,16 @@ def test_dbscan_matches_sklearn_on_simple_data(
     clusterer = DBSCAN(eps=eps, min_samples=min_samples)
     clusterer.fit(X)
 
-    # Validate expected learned attributes
-    assert_attributes_match_types(clusterer, expected_attributes)
+    # Validate expected fitted attributes
+    assert_fitted_attribute_schema(clusterer, expected_attributes)
 
     # Validate labels_ attribute
     assert clusterer.labels_.shape == (n_samples,)
     # Labels should be valid cluster IDs (>= 0) or -1 for noise
     assert np.all(clusterer.labels_ >= -1)
+
+    # Validate n_features_in_ attribute
+    assert clusterer.n_features_in_ == n_features
 
     # Validate distance_matrix_ attribute
     assert clusterer.distance_matrix_.shape == (n_samples, n_samples)
