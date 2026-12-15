@@ -30,12 +30,17 @@ class DBSCAN(ClusterMixin, BaseEstimator):  # type: ignore
 
     Attributes:
         labels_: Cluster labels for each point. Noisy samples are assigned the label `-1`.
+        n_features_in_: The number of features seen during fitting.
+        feature_names_in_: Names of features seen during fitting. Defined only when
+            `X` has feature names that are all strings.
         distance_matrix_: The precomputed pairwise distance matrix between all points.
         neighbors_: A list of lists containing the indices of neighbors within `eps` for each sample.
         core_sample_indices_: An array of indices identifying the core samples.
     """
 
     labels_: NDArray[np.int64]
+    n_features_in_: int
+    feature_names_in_: NDArray[np.object_]
     distance_matrix_: NDArray[np.float64]
     neighbors_: list[list[int]]
     core_sample_indices_: NDArray[np.int64]

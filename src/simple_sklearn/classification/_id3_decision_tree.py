@@ -32,6 +32,8 @@ class ID3DecisionTreeClassifier(ClassifierMixin, BaseEstimator):  # type: ignore
     Attributes:
         classes_: The unique class labels observed in the training data.
         n_features_in_: The number of features seen during fitting.
+        feature_names_in_: Names of features seen during fitting. Defined only when
+            `X` has feature names that are all strings.
         feature_unique_values_: A list of sets containing the unique values encountered for each feature.
         tree_: The root node of the fitted decision tree (an `ID3DecisionTreeNode` instance).
             Nodes store integer-encoded labels mapped to the `classes_` array.
@@ -39,6 +41,7 @@ class ID3DecisionTreeClassifier(ClassifierMixin, BaseEstimator):  # type: ignore
 
     classes_: NDArray[Any]
     n_features_in_: int
+    feature_names_in_: NDArray[np.object_]
     feature_unique_values_: list[set[Any]]
     tree_: "ID3DecisionTreeNode"
 
