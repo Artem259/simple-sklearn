@@ -147,7 +147,7 @@ class DBSCAN(ClusterMixin, BaseEstimator):  # type: ignore
             index: The index of the sample to check.
 
         Returns:
-            True if the sample has been assigned a cluster label, False otherwise.
+            `True` if the sample has been assigned a cluster label, `False` otherwise.
         """
         return bool(self.labels_[index] != -1)
 
@@ -159,7 +159,7 @@ class DBSCAN(ClusterMixin, BaseEstimator):  # type: ignore
             core_sample_mask: A boolean array indicating whether each sample is a core sample.
 
         Returns:
-            True if the sample is a core sample, False otherwise.
+            `True` if the sample is a core sample, `False` otherwise.
         """
         return bool(core_sample_mask[index])
 

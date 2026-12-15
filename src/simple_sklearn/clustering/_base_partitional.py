@@ -23,7 +23,7 @@ class BasePartitionalClustering(ClusterMixin, BaseEstimator, ABC):  # type: igno
 
     Args:
         n_clusters: The number of clusters to form.
-        init: Method for initialization. Can be "random" to choose random
+        init: Method for initialization. Can be `'random'` to choose random
             samples from the dataset for the initial cluster centers, or an array-like of shape
             `(n_clusters, n_features)` for explicit initialization.
         max_iter: Maximum number of iterations of the algorithm for a single run.
@@ -151,7 +151,7 @@ class BasePartitionalClustering(ClusterMixin, BaseEstimator, ABC):  # type: igno
             old_cluster_centers: The cluster centers from the previous iteration.
 
         Returns:
-            True if the model has converged, False otherwise.
+            `True` if the model has converged, `False` otherwise.
         """
         raise NotImplementedError
 

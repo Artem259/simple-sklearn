@@ -25,9 +25,8 @@ class ID3DecisionTreeClassifier(ClassifierMixin, BaseEstimator):  # type: ignore
     partitioning the data based on the feature that maximizes information gain
     (decreases entropy).
 
-    Note:
-        This implementation is strictly for discrete/categorical feature data.
-        Passing continuous features will result in severe overfitting.
+    **Note**: This implementation is strictly for discrete/categorical feature data.
+    Passing continuous features will result in severe overfitting.
 
     Attributes:
         classes_: The unique class labels observed in the training data.
@@ -114,7 +113,7 @@ class ID3DecisionTreeClassifier(ClassifierMixin, BaseEstimator):  # type: ignore
         """Recursively build the decision tree using the ID3 algorithm.
 
         Args:
-            df: A pandas.DataFrame containing the training data and target labels for the current node.
+            df: A `pandas.DataFrame` containing the training data and target labels for the current node.
             feat_indices: A set of remaining feature indices available for splitting.
 
         Returns:
@@ -146,7 +145,7 @@ class ID3DecisionTreeClassifier(ClassifierMixin, BaseEstimator):  # type: ignore
         """Calculate the information gain for a potential feature split.
 
         Args:
-            df: A pandas.DataFrame containing the current node's data and labels.
+            df: A `pandas.DataFrame` containing the current node's data and labels.
             feat_index: The index of the feature to evaluate.
 
         Returns:
@@ -167,7 +166,7 @@ class ID3DecisionTreeClassifier(ClassifierMixin, BaseEstimator):  # type: ignore
         """Calculate the Shannon entropy of the target labels in the given data.
 
         Args:
-            df: A pandas.DataFrame containing the target labels in a 'y' column.
+            df: A `pandas.DataFrame` containing the target labels in a `'y'` column.
 
         Returns:
             The calculated entropy value.

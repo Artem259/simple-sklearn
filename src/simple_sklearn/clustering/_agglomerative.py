@@ -25,7 +25,7 @@ class AgglomerativeClustering(ClusterMixin, BaseEstimator):  # type: ignore
         n_clusters: The number of clusters to find.
         linkage: Which linkage criterion to use. The linkage criterion determines
             which distance to use between sets of observations. Must be one of
-            "ward", "complete", "average", or "single".
+            `'ward'`, `'complete'`, `'average'`, or `'single'`.
 
     Attributes:
         labels_: Cluster labels for each point.

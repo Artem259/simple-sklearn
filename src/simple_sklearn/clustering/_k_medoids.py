@@ -24,7 +24,7 @@ class KMedoids(BasePartitionalClustering):
     Args:
         n_clusters: The number of clusters to form as well as the number of
             medoids to generate.
-        init: Method for initialization. Can be "random" to choose random
+        init: Method for initialization. Can be `'random'` to choose random
             samples from the dataset for the initial medoids, or an array-like of shape
             `(n_clusters, n_features)` for explicit initialization. If array-like, the
             algorithm will map these coordinates to the closest actual data points.
@@ -71,7 +71,7 @@ class KMedoids(BasePartitionalClustering):
     def _init_cluster_centers(self, X: NDArray[Any]) -> NDArray[np.float64]:
         """Initialize the medoids based on the `init` strategy.
 
-        If `init` is random, indices are chosen directly from the data. Otherwise,
+        If `init` is `'random'`, indices are chosen directly from the data. Otherwise,
         it maps the provided initial centers to the nearest actual data points.
         """
         if isinstance(self.init, str) and self.init == "random":
@@ -142,7 +142,7 @@ def _convert_to_medoids(X: NDArray[Any], cluster_centers: NDArray[np.float64]) -
     """Map continuous coordinates to the indices of the closest actual data points.
 
     This ensures that when a continuous initialization strategy is used,
-    the resulting centers are forced to be valid medoids (actual samples in X).
+    the resulting centers are forced to be valid medoids (actual samples in `X`).
 
     Args:
         X: The original input data.

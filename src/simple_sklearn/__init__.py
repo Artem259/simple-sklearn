@@ -8,9 +8,10 @@ all estimators in this package inherit from
 ([`ClassifierMixin`][sklearn.base.ClassifierMixin] or [`ClusterMixin`][sklearn.base.ClusterMixin]).
 
 This package is divided into two primary subpackages:
- - [`classification`][simple_sklearn.classification]:
+
+ - [`classification`][.classification]:
     Supervised machine learning algorithms for classification tasks.
- - [`clustering`][simple_sklearn.clustering]:
+ - [`clustering`][.clustering]:
     Unsupervised machine learning algorithms for clustering tasks.
 """
 

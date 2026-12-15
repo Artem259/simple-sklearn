@@ -2,7 +2,7 @@
 
 This module exposes the node classes and type aliases used to construct and traverse
 decision trees, including the base splitter interface, algorithm-specific splitters,
-and terminal prediction leaves.
+terminal prediction leaves, and node type aliases.
 """
 
 from ._base_tree_structure import DecisionTreeNode, LeafNode, SplitterNode

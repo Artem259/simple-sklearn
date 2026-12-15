@@ -5,13 +5,14 @@ All estimators in this module inherit from
 [`sklearn.base.BaseEstimator`][] and [`sklearn.base.ClusterMixin`][].
 
 Available models:
- - [`KMeans`][simple_sklearn.clustering.KMeans]:
+
+ - [`KMeans`][.KMeans]:
     K-Means clustering.
- - [`KMedoids`][simple_sklearn.clustering.KMedoids]:
+ - [`KMedoids`][.KMedoids]:
     K-Medoids clustering.
- - [`DBSCAN`][simple_sklearn.clustering.DBSCAN]:
+ - [`DBSCAN`][.DBSCAN]:
     DBSCAN clustering.
- - [`AgglomerativeClustering`][simple_sklearn.clustering.AgglomerativeClustering]:
+ - [`AgglomerativeClustering`][.AgglomerativeClustering]:
     Hierarchical agglomerative clustering.
 """
 
