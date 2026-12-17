@@ -25,16 +25,21 @@ class AgglomerativeClustering(ClusterMixin, BaseEstimator):  # type: ignore
         n_clusters: The number of clusters to find.
         linkage: Which linkage criterion to use. The linkage criterion determines
             which distance to use between sets of observations. Must be one of
-            "ward", "complete", "average", or "single".
+            `'ward'`, `'complete'`, `'average'`, or `'single'`.
 
     Attributes:
         labels_: Cluster labels for each point.
+        n_features_in_: The number of features seen during fitting.
+        feature_names_in_: Names of features seen during fitting. Defined only when
+            `X` has feature names that are all strings.
         children_: An array of shape `(n_samples - 1, 2)` representing the children
             of each non-leaf cluster.
         distances_: Distances between clusters in the corresponding places in `children_`.
     """
 
     labels_: NDArray[np.int64]
+    n_features_in_: int
+    feature_names_in_: NDArray[np.object_]
     children_: NDArray[np.int64]
     distances_: NDArray[np.float64]
 

@@ -31,16 +31,19 @@ class NaiveBayesClassifier(ClassifierMixin, BaseEstimator):  # type: ignore
     Attributes:
         classes_: The unique class labels observed in the training data.
         n_features_in_: The number of features seen during fitting.
-        class_log_prior_: A pandas.Series containing the smoothed empirical log probability of each class.
+        feature_names_in_: Names of features seen during fitting. Defined only when
+            `X` has feature names that are all strings.
+        class_log_prior_: A `pandas.Series` containing the smoothed empirical log probability of each class.
         feature_unique_values_: A list of sets containing the unique values encountered for each feature.
-        feature_log_prob_: A list of pandas.Series containing the empirical log probabilities
+        feature_log_prob_: A list of `pandas.Series` containing the empirical log probabilities
             of feature values given the class.
-        feature_unknown_log_probs_: A list of pandas.Series containing the fallback log
+        feature_unknown_log_probs_: A list of `pandas.Series` containing the fallback log
             probabilities for unknown feature values given the class.
     """
 
     classes_: NDArray[Any]
     n_features_in_: int
+    feature_names_in_: NDArray[np.object_]
     class_log_prior_: pd.Series
     feature_unique_values_: list[set[Any]]
     feature_log_prob_: list[pd.Series]
@@ -126,7 +129,7 @@ class NaiveBayesClassifier(ClassifierMixin, BaseEstimator):  # type: ignore
 
         Returns:
             An array of shape `(n_samples, n_classes)` containing the decision scores
-            (log probabilities) for each sample and class.
+                (log probabilities) for each sample and class.
         """
         feature_probs_concat = pd.concat(self.feature_log_prob_, keys=range(self.n_features_in_))
 
@@ -150,7 +153,7 @@ class NaiveBayesClassifier(ClassifierMixin, BaseEstimator):  # type: ignore
         value was not seen during training, returns the smoothed fallback log probability.
 
         Args:
-            group: A pandas.Series representing the log probabilities for a specific feature and class.
+            group: A `pandas.Series` representing the log probabilities for a specific feature and class.
             x: The single instance being evaluated.
 
         Returns:

@@ -5,13 +5,14 @@ All estimators in this module inherit from
 [`sklearn.base.BaseEstimator`][] and [`sklearn.base.ClassifierMixin`][].
 
 Available models:
- - [`OneRClassifier`][simple_sklearn.classification.OneRClassifier]:
+
+ - [`OneRClassifier`][.OneRClassifier]:
     1R (One Rule) classification.
- - [`NaiveBayesClassifier`][simple_sklearn.classification.NaiveBayesClassifier]:
+ - [`NaiveBayesClassifier`][.NaiveBayesClassifier]:
     Categorical Naive Bayes classification.
- - [`KNeighborsClassifier`][simple_sklearn.classification.KNeighborsClassifier]:
+ - [`KNeighborsClassifier`][.KNeighborsClassifier]:
     K-Nearest Neighbors classification.
- - [`ID3DecisionTreeClassifier`][simple_sklearn.classification.ID3DecisionTreeClassifier]:
+ - [`ID3DecisionTreeClassifier`][.ID3DecisionTreeClassifier]:
     Decision Tree classification using the ID3 algorithm.
 """
 

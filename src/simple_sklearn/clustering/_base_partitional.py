@@ -23,7 +23,7 @@ class BasePartitionalClustering(ClusterMixin, BaseEstimator, ABC):  # type: igno
 
     Args:
         n_clusters: The number of clusters to form.
-        init: Method for initialization. Can be "random" to choose random
+        init: Method for initialization. Can be `'random'` to choose random
             samples from the dataset for the initial cluster centers, or an array-like of shape
             `(n_clusters, n_features)` for explicit initialization.
         max_iter: Maximum number of iterations of the algorithm for a single run.
@@ -33,6 +33,9 @@ class BasePartitionalClustering(ClusterMixin, BaseEstimator, ABC):  # type: igno
         cluster_centers_: An array of shape `(n_clusters, n_features)` representing
             the coordinates of cluster centers.
         labels_: Cluster labels for each point.
+        n_features_in_: The number of features seen during fitting.
+        feature_names_in_: Names of features seen during fitting. Defined only when
+            `X` has feature names that are all strings.
         n_iter_: The number of iterations the algorithm ran before convergence or stopping.
         inertia_: Target minimized metric.
         random_state_: The validated `RandomState` instance used for internal operations.
@@ -40,6 +43,8 @@ class BasePartitionalClustering(ClusterMixin, BaseEstimator, ABC):  # type: igno
 
     cluster_centers_: NDArray[np.float64]
     labels_: NDArray[np.int64]
+    n_features_in_: int
+    feature_names_in_: NDArray[np.object_]
     n_iter_: int
     inertia_: float
     random_state_: np.random.RandomState
@@ -146,7 +151,7 @@ class BasePartitionalClustering(ClusterMixin, BaseEstimator, ABC):  # type: igno
             old_cluster_centers: The cluster centers from the previous iteration.
 
         Returns:
-            True if the model has converged, False otherwise.
+            `True` if the model has converged, `False` otherwise.
         """
         raise NotImplementedError
 

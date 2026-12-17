@@ -56,8 +56,13 @@ plugins:
             - https://scikit-learn.org/stable/objects.inv
             - https://numpy.org/doc/stable/objects.inv
             - https://pandas.pydata.org/docs/objects.inv
+            - https://docs.scipy.org/doc/scipy/objects.inv
+            - https://typing-extensions.readthedocs.io/en/latest/objects.inv
           options:
             docstring_style: google
+            docstring_section_style: list
+            relative_crossrefs: true
+            signature_crossrefs: true
             show_bases: true
             show_root_heading: true
             show_symbol_type_heading: true

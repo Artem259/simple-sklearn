@@ -23,7 +23,7 @@ class KMeans(BasePartitionalClustering):
     Args:
         n_clusters: The number of clusters to form as well as the number of
             centroids to generate.
-        init: Method for initialization. Can be "random" to choose random
+        init: Method for initialization. Can be `'random'` to choose random
             samples from the dataset for the initial centroids, or an array-like of shape
             `(n_clusters, n_features)` for explicit initialization.
         max_iter: Maximum number of iterations of the k-means algorithm for a single run.
@@ -36,6 +36,9 @@ class KMeans(BasePartitionalClustering):
         cluster_centers_: An array of shape `(n_clusters, n_features)` representing
             the coordinates of cluster centers.
         labels_: Cluster labels for each point.
+        n_features_in_: The number of features seen during fitting.
+        feature_names_in_: Names of features seen during fitting. Defined only when
+            `X` has feature names that are all strings.
         n_iter_: The number of iterations the algorithm ran before convergence or stopping.
         inertia_: Sum of squared distances of samples to their closest cluster center.
         random_state_: The validated `RandomState` instance used for internal operations.

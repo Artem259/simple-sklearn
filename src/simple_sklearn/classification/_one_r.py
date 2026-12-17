@@ -24,12 +24,18 @@ class OneRClassifier(ClassifierMixin, BaseEstimator):  # type: ignore
 
     Attributes:
         classes_: The unique class labels observed in the training data.
+        n_features_in_: The number of features seen during fitting.
+        feature_names_in_: Names of features seen during fitting. Defined only when
+            `X` has feature names that are all strings.
         best_feature_index_: The index of the feature selected with the lowest error rate.
-        prediction_rules_: A pandas.Series mapping from the values of the best feature to the predicted class indices.
+        prediction_rules_: A `pandas.Series` mapping from the values of the best feature
+            to the predicted class indices.
         fallback_class_: The majority class used as a fallback for unseen feature values during prediction.
     """
 
     classes_: NDArray[Any]
+    n_features_in_: int
+    feature_names_in_: NDArray[np.object_]
     best_feature_index_: int
     prediction_rules_: pd.Series
     fallback_class_: Any
