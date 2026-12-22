@@ -17,17 +17,17 @@ install:
 # Install dependencies and set up the environment
 [group('setup')]
 setup: install
-    uv run pre-commit install
+    uv run --no-sync prek install
 
 # Remove generated development artifacts
 [group('setup')]
 clean:
     uv run --no-project python -B scripts/clean.py
 
-# Run pre-commit checks across all files
+# Run prek checks across all files
 [group('lint')]
 lint:
-    uv run pre-commit run --all-files
+    uv run prek run --all-files
 
 # Run the pytest suite (stops on first failure)
 [group('test')]

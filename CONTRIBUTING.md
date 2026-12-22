@@ -85,7 +85,7 @@ Running `just` with no arguments displays all available recipes grouped by categ
 
     ```bash
     uv sync --locked
-    uv run pre-commit install
+    uv run --no-sync prek install
     ```
 
 5. **Run checks and tests:**
@@ -93,7 +93,7 @@ Running `just` with no arguments displays all available recipes grouped by categ
     The project uses `ruff` for formatting/linting, `mypy` for static type checking, and `pytest` for testing.
 
     ```bash
-    just lint        # (alias: l) Run pre-commit checks across all files
+    just lint        # (alias: l) Run prek checks across all files
     just test        # (alias: t) Run the pytest suite (stops on first failure)
     just test-cov    # Run the pytest suite and generate a coverage report
     just test-lf     # Rerun only the tests that failed in the previous run
@@ -101,7 +101,7 @@ Running `just` with no arguments displays all available recipes grouped by categ
     just check       # (alias: c) Run lint, test, and build sequentially
     ```
 
-    You can also run `uv run pre-commit run --all-files` and `uv run pytest -x` manually.
+    You can also run `uv run prek run --all-files` and `uv run pytest -x` manually.
 
 6. **Local CI/CD Simulation (Optional):**
 

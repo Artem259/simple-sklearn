@@ -1,29 +1,23 @@
+priorities:
+  fix-byte-order-marker: 10
+  nbstripout: 20
+  ruff: 30
+  ruff-format: 40
+  mixed-line-ending: 50
+  trailing-whitespace: 60
+  end-of-file-fixer: 70
+  checks: 1000
+
+hide_status: [skipped]
+update:
+  cooldown_days: 7
+  freeze: true
+
 repos:
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+  - repo: builtin
     hooks:
-      - id: trailing-whitespace
-      - id: end-of-file-fixer
-      - id: check-toml
-      - id: check-json
-      - id: check-case-conflict
-      - id: check-merge-conflict
-        args: [ --assume-in-merge ]
-      - id: detect-private-key
-      - id: check-added-large-files
-        exclude: ^uv\.lock$
-
-  - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: c01a1853c19b175aee6a09f24e2ad9b748c485ad  # frozen: v0.24.1
-    hooks:
-      - id: markdownlint-cli2
-        types: [markdown]
-
-  - repo: https://github.com/adrienverge/yamllint.git
-    rev: cba56bcde1fdd01c1deb3f945e69764c291a6530  # frozen: v1.38.0
-    hooks:
-      - id: yamllint
-        args: [ --strict ]
+      - id: fix-byte-order-marker
+        priority: fix-byte-order-marker
 
   - repo: https://github.com/kynan/nbstripout
     rev: f5da19ce3b7b40e97c12ee9cd8ce97f48f97ddf7  # frozen: 0.9.1
@@ -32,21 +26,98 @@ repos:
         args:
           - --extra-keys
           - "metadata.language_info.version metadata.kernelspec"
+        priority: nbstripout
+
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff (lint)
+        entry: uv run --no-sync ruff check --fix --force-exclude
+        language: system
+        types_or: [python, pyi, jupyter]
+        require_serial: true
+        priority: ruff
+
+      - id: ruff-format
+        name: ruff (format)
+        entry: uv run --no-sync ruff format --force-exclude
+        language: system
+        types_or: [python, pyi, jupyter, markdown]
+        require_serial: true
+        priority: ruff-format
+
+  - repo: builtin
+    hooks:
+      - id: mixed-line-ending
+        args: [--fix=lf]
+        priority: mixed-line-ending
+      - id: trailing-whitespace
+        priority: trailing-whitespace
+      - id: end-of-file-fixer
+        priority: end-of-file-fixer
+
+  - repo: builtin
+    hooks:
+      - id: check-added-large-files
+        args: [--enforce-all]
+        exclude: ^uv\.lock$
+        priority: checks
+      - id: check-case-conflict
+        priority: checks
+      - id: check-illegal-windows-names
+        priority: checks
+      - id: check-json
+        priority: checks
+      - id: check-merge-conflict
+        args: [--assume-in-merge]
+        priority: checks
+      - id: check-toml
+        priority: checks
+      - id: check-vcs-permalinks
+        priority: checks
+      - id: destroyed-symlinks
+        priority: checks
+      - id: detect-private-key
+        priority: checks
+
+  - repo: meta
+    hooks:
+      - id: check-hooks-apply
+        priority: checks
+      - id: check-useless-excludes
+        priority: checks
+
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: c01a1853c19b175aee6a09f24e2ad9b748c485ad  # frozen: v0.24.1
+    hooks:
+      - id: markdownlint-cli2
+        types: [markdown]
+        priority: checks
+
+  - repo: https://github.com/adrienverge/yamllint
+    rev: cba56bcde1fdd01c1deb3f945e69764c291a6530  # frozen: v1.38.0
+    hooks:
+      - id: yamllint
+        args: [--strict]
+        priority: checks
 
   - repo: https://github.com/rhysd/actionlint
     rev: 914e7df21a07ef503a81201c76d2b11c789d3fca  # frozen: v1.7.12
     hooks:
       - id: actionlint
+        priority: checks
 
   - repo: https://github.com/henryiii/validate-pyproject-schema-store
     rev: eb9d2ee49691b226cf0c8442f3252de793df11f5  # frozen: 2026.11.12
     hooks:
       - id: validate-pyproject
+        priority: checks
 
   - repo: https://github.com/gitleaks/gitleaks
     rev: 2ca41cc1372d1e939a6a879f18cdc19fc1cac1ce  # frozen: v8.30.0
     hooks:
       - id: gitleaks
+        priority: checks
 
   - repo: local
     hooks:
@@ -56,32 +127,21 @@ repos:
         language: system
         files: ^(pyproject\.toml|uv\.lock)$
         pass_filenames: false
-
-      - id: ruff
-        name: ruff (lint)
-        entry: uv run --no-sync ruff check --fix --force-exclude
-        language: system
-        types_or: [python, pyi, jupyter]
-        require_serial: true
-
-      - id: ruff-format
-        name: ruff (format)
-        entry: uv run --no-sync ruff format --force-exclude
-        language: system
-        types_or: [python, pyi, jupyter, markdown]
-        require_serial: true
+        priority: checks
 
       - id: mypy
         name: mypy (base)
         entry: uv run --no-sync mypy
         language: system
-        types: [python]
+        types_or: [python, pyi]
         pass_filenames: false
+        priority: checks
 
       - id: nbqa-mypy
         name: mypy (notebooks)
         entry: uv run --no-sync nbqa mypy docs/notebooks/ --cache-dir=.mypy_cache_notebooks --allow-redefinition
         language: system
-        types_or: [python, jupyter]
-        files: ^docs/notebooks/
+        files: ^(src|docs/notebooks)/
+        types_or: [python, pyi, jupyter]
         pass_filenames: false
+        priority: checks
