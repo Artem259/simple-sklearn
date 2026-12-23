@@ -1,9 +1,6 @@
 # End-of-line normalization
 * text=auto eol=lf
 
-*.yaml text eol=lf
-*.yml text eol=lf
-
 
 # Archive exports
 .* export-ignore

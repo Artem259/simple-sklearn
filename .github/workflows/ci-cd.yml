@@ -40,7 +40,7 @@ jobs:
         run: uv sync --locked --no-default-groups --group quality --group test
 
       - name: Run prek
-        run: uv run --no-sync prek run --all-files --show-diff-on-failure --color=always
+        run: uv run --no-sync prek run --all-files --no-hide-status --show-diff-on-failure --color=always
 
   build:
     name: Build Package
