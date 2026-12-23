@@ -2,12 +2,13 @@ extends: default
 rules:
   document-start: disable
 
-  brackets:
-    min-spaces-inside: 0
-    max-spaces-inside: 1
+  quoted-strings:
+    quote-type: double
+    required: false
+    allow-quoted-quotes: true
 
   truthy:
-    allowed-values: [ 'true', 'false', 'on' ]
+    allowed-values: ["true", "false", "on"]
 
   line-length:
     max: 120
