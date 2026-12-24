@@ -47,8 +47,8 @@ docs = [
     "mkdocstrings-python>=2.0.3",
 ]
 quality = [
-    "pre-commit>=4.0.0",
-    "ruff>=0.14.9",
+    "prek>=0.6.2",
+    "ruff>=0.17.2",
     "mypy>=1.19.1",
     "pandas-stubs>=2.2.3",
     "scipy-stubs>=1.13.1",

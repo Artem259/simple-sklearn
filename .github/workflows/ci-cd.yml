@@ -2,11 +2,11 @@ name: CI/CD
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
   release:
-    types: [ published ]
+    types: [published]
   workflow_dispatch:
     inputs:
       publish_testpypi:
@@ -39,14 +39,8 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked --no-default-groups --group quality --group test
 
-      - name: Cache pre-commit environments
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
-        with:
-          path: ~/.cache/pre-commit
-          key: pre-commit-4|${{ hashFiles('.pre-commit-config.yaml') }}
-
-      - name: Run pre-commit
-        run: uv run --no-sync pre-commit run --all-files --show-diff-on-failure --color=always
+      - name: Run prek
+        run: uv run --no-sync prek run --all-files --no-hide-status --show-diff-on-failure --color=always
 
   build:
     name: Build Package
@@ -93,8 +87,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ ubuntu-latest ]
-        python-version: [ "3.10", "3.11", "3.12", "3.13" ]
+        os: [ubuntu-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
         include:
           - os: windows-latest
             python-version: "3.13"
@@ -216,7 +210,7 @@ jobs:
 
   ci-passed:
     name: CI Passed
-    needs: [ quality, build, tests, docs-build ]
+    needs: [quality, build, tests, docs-build]
     if: |
       always() &&
       (github.event_name == 'pull_request' || needs.quality.result != 'skipped')
@@ -293,7 +287,7 @@ jobs:
 
   docs-publish:
     name: Publish to GitHub Pages
-    needs: [ ci-passed, pypi-publish ]
+    needs: [ci-passed, pypi-publish]
     if: |
       !cancelled() &&
       needs.ci-passed.result == 'success' &&

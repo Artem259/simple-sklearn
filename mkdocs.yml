@@ -50,7 +50,7 @@ plugins:
   - mkdocstrings:
       handlers:
         python:
-          paths: [ src ]
+          paths: [src]
           inventories:
             - https://docs.python.org/3/objects.inv
             - https://scikit-learn.org/stable/objects.inv
