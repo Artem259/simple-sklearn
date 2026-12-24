@@ -71,6 +71,7 @@ docs-serve:
 act_base := "act -P ubuntu-latest=catthehacker/ubuntu:act-latest " + \
             "--strict " + \
             "--rm " + \
+            "--secret GITHUB_TOKEN= " + \
             "--workflows .github/workflows/ci-cd.yml " + \
             "--matrix os:ubuntu-latest " + \
             "--artifact-server-path act-artifacts " + \
