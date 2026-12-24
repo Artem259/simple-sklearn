@@ -107,6 +107,13 @@ repos:
       - id: actionlint
         priority: checks
 
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8  # frozen: v1.33.1
+    hooks:
+      - id: zizmor
+        language_version: python3.12
+        priority: checks
+
   - repo: https://github.com/henryiii/validate-pyproject-schema-store
     rev: de4fecd2db8c89e14b1201d46b5dec12149a9111  # frozen: 2026.12.15
     hooks:
