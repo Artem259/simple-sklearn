@@ -9,14 +9,10 @@ alias c := check
 _default:
     @just --list --unsorted
 
-# Sync the environment with locked dependencies
-[group('setup')]
-install:
-    uv sync --locked
-
 # Install dependencies and set up the environment
 [group('setup')]
-setup: install
+setup:
+    uv sync --locked
     uv run --no-sync prek install
 
 # Remove generated development artifacts
@@ -75,6 +71,7 @@ docs-serve:
 act_base := "act -P ubuntu-latest=catthehacker/ubuntu:act-latest " + \
             "--strict " + \
             "--rm " + \
+            "--secret GITHUB_TOKEN= " + \
             "--workflows .github/workflows/ci-cd.yml " + \
             "--matrix os:ubuntu-latest " + \
             "--artifact-server-path act-artifacts " + \

@@ -18,6 +18,10 @@ on:
         type: boolean
         default: false
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
@@ -26,12 +30,16 @@ jobs:
     name: Code Quality & Type Check
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      PREK_FLAGS: --all-files --no-hide-status --show-diff-on-failure --color=always
     if: |
       github.event_name != 'push' ||
       !startsWith(github.event.head_commit.message, 'chore(main): release')
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
@@ -40,7 +48,17 @@ jobs:
         run: uv sync --locked --no-default-groups --group quality --group test
 
       - name: Run prek
-        run: uv run --no-sync prek run --all-files --no-hide-status --show-diff-on-failure --color=always
+        run: |
+          read -ra prek_flags <<< "$PREK_FLAGS"
+          uv run --no-sync prek run "${prek_flags[@]}"
+
+      - name: Run zizmor (online)
+        if: ${{ !env.ACT }}
+        env:
+          ZIZMOR_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          read -ra prek_flags <<< "$PREK_FLAGS"
+          uv run --no-sync prek run zizmor-online --hook-stage manual "${prek_flags[@]}"
 
   build:
     name: Build Package
@@ -51,6 +69,7 @@ jobs:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up uv
@@ -99,6 +118,7 @@ jobs:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up uv and Python ${{ matrix.python-version }}
@@ -155,12 +175,13 @@ jobs:
 
     permissions:
       contents: read
-      pages: read
+      pages: read  # Required by actions/configure-pages
 
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up uv
@@ -245,7 +266,7 @@ jobs:
       url: https://test.pypi.org/p/simple-sklearn
 
     permissions:
-      id-token: write
+      id-token: write  # Required by pypa/gh-action-pypi-publish
 
     steps:
       - name: Download built package
@@ -272,7 +293,7 @@ jobs:
       url: https://pypi.org/p/simple-sklearn
 
     permissions:
-      id-token: write
+      id-token: write  # Required by pypa/gh-action-pypi-publish
 
     steps:
       - name: Download built package
@@ -315,8 +336,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     permissions:
-      pages: write
-      id-token: write
+      pages: write  # Required by actions/deploy-pages
+      id-token: write  # Required by actions/deploy-pages
 
     steps:
       - name: Deploy to GitHub Pages
